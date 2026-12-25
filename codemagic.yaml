@@ -1,0 +1,26 @@
+workflows:
+  build-unsigned-ipa:
+    name: Build Unsigned IPA
+    max_build_duration: 15
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned app
+        script: |
+          xcodebuild build \
+            -project iRPC.xcodeproj \
+            -scheme iRPC \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/iRPC.app Payload/
+          zip -r iRPC-unsigned.ipa Payload
+    artifacts:
+      - iRPC-unsigned.ipa
+
